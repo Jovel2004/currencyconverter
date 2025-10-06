@@ -1,0 +1,117 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Currency Converter</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: url("https://images.pexels.com/photos/4968635/pexels-photo-4968635.jpeg") no-repeat center center fixed;
+      background-size: cover;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .converter-box {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      width: 400px;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="converter-box">
+    <h2>💱 Currency Converter</h2>
+    
+    <div class="mb-3">
+      <label for="fromCurrency" class="form-label">From Currency</label>
+      <select id="fromCurrency" class="form-select"></select>
+    </div>
+    
+    <div class="mb-3">
+      <label for="toCurrency" class="form-label">To Currency</label>
+      <select id="toCurrency" class="form-select"></select>
+    </div>
+    
+    <div class="mb-3">
+      <label for="amount" class="form-label">Amount</label>
+      <input type="number" id="amount" class="form-control" placeholder="Enter amount" />
+    </div>
+    
+    <button class="btn btn-success w-100" onclick="convertCurrency()">Convert</button>
+    
+    <div class="mt-3 text-center">
+      <h4 id="result">Converted Value: -</h4>
+      <p id="rateInfo"></p>
+    </div>
+  </div>
+  
+  <script>
+    const apiKey = "https://open.er-api.com/v6/latest/USD"; // Free ExchangeRate API
+    
+    let currencyData = {};
+    
+    // Fetch currency rates
+    async function loadCurrencies() {
+      try {
+        const res = await fetch(apiKey);
+        const data = await res.json();
+        currencyData = data.rates;
+        
+        const currencyList = Object.keys(currencyData);
+        const fromDropdown = document.getElementById("fromCurrency");
+        const toDropdown = document.getElementById("toCurrency");
+        
+        currencyList.forEach(currency => {
+          let option1 = document.createElement("option");
+          option1.value = currency;
+          option1.text = currency;
+          fromDropdown.add(option1);
+          
+          let option2 = document.createElement("option");
+          option2.value = currency;
+          option2.text = currency;
+          toDropdown.add(option2);
+        });
+        
+        fromDropdown.value = "USD";
+        toDropdown.value = "INR";
+      } catch (error) {
+        alert("Error fetching currency data!");
+      }
+    }
+    
+    // Convert function
+    function convertCurrency() {
+      let fromCurrency = document.getElementById("fromCurrency").value;
+      let toCurrency = document.getElementById("toCurrency").value;
+      let amount = document.getElementById("amount").value;
+      
+      if (!amount || amount <= 0) {
+        alert("Please enter a valid amount!");
+        return;
+      }
+      
+      let usdAmount = amount / currencyData[fromCurrency];
+      let converted = usdAmount * currencyData[toCurrency];
+      
+      document.getElementById("result").innerText = `Converted Value: ${converted.toFixed(2)} ${toCurrency}`;
+      document.getElementById("rateInfo").innerText = `1 ${fromCurrency} = ${(currencyData[toCurrency] / currencyData[fromCurrency]).toFixed(4)} ${toCurrency}`;
+    }
+    
+    loadCurrencies();
+  </script>
+</body>
+</html>
+```
